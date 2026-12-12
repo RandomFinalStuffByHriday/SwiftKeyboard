@@ -6,8 +6,7 @@ import PackageDescription
 let package = Package(
     name: "Keyboard",
     platforms: [
-        .iOS(.v26),
-        .macos(.v26)
+        .iOS(.v18)
     ],
     products: [
         // Products define the executables and libraries a package produces, making them visible to other packages.
