@@ -11,12 +11,6 @@ public struct TheKeyboardKeyEvent {
 }
 
 // MARK: - 1. .Keyboard Modifier (Attach to any TextField, TextEditor, or View)
-///use it as a modifier so on click of the place to type the keyboard will open and when you close keyboard you will stop typing
-///
-///TextField("typehere", text: $test);.Keyboard(text: $test, isMultiline = false
-///-Parameters
-/// -text: <BINDING STRING>
-/// -isMultiline = : true for a text editor kind thing false for a text field kind thing
 public struct TheKeyboardModifier: ViewModifier {
     @Binding var text: String
     var isMultiline: Bool
@@ -128,6 +122,34 @@ public struct TheKeyboardModifier: ViewModifier {
 }
 
 public extension View {
+    /// Use it as a modifier so on click of the place to type, the keyboard will open, and when you close the keyboard, you will stop typing.
+    ///
+    /// Example:
+    /// ```swift
+    /// TextField("Type here", text: $test)
+    ///     .Keyboard(text: $test, isMultiline: false)
+    /// ```
+    /// - Parameters:
+    ///   - text: A binding to the string to edit.
+    ///   - isMultiline: `true` for a TextEditor-style input, `false` for a TextField-style input.
+    func Keyboard(
+        text: Binding<String>,
+        isMultiline: Bool = false
+    ) -> some View {
+        modifier(TheKeyboardModifier(
+            text: text,
+            isMultiline: isMultiline,
+            onSpecialKey: nil,
+            onReturn: nil
+        ))
+    }
+
+    /// Attaches the custom keyboard with handlers for physical/special keys and the return key.
+    /// - Parameters:
+    ///   - text: A binding to the string to edit.
+    ///   - isMultiline: `true` for a TextEditor-style input, `false` for a TextField-style input.
+    ///   - onSpecialKey: Closure triggered when a special or modifier key is pressed.
+    ///   - onReturn: Closure triggered when the return key is pressed.
     func Keyboard(
         text: Binding<String>,
         isMultiline: Bool = false,
@@ -144,12 +166,6 @@ public extension View {
 }
 
 // MARK: - 2. KeyboardType View (Drop-In TextField / TextEditor Replacement)
-///this is a replacement for a textfield or a texteditor in a multiline case just do the same thing you would do in a text editor but instead using KeyboardType and adding a , isMultiline = true
-///
-///KeyboardType("type here", text:$test, isMultiline = false)
-///-Parameters
-/// -text:: add a binding string here
-/// -isMultiline = :true if using like a text editor or false if using like a textfield
 public struct KeyboardType: View {
     private let placeholder: String
     @Binding private var text: String
@@ -157,6 +173,35 @@ public struct KeyboardType: View {
     private let onSpecialKey: ((TheKeyboardKeyEvent) -> Void)?
     private let onReturn: (() -> Void)?
     
+    /// A drop-in replacement for a `TextField` or `TextEditor`. Set `isMultiline` to `true` for multi-line input.
+    ///
+    /// Example:
+    /// ```swift
+    /// KeyboardType("Type here", text: $test, isMultiline: false)
+    /// ```
+    /// - Parameters:
+    ///   - placeholder: The prompt text displayed when the field is empty.
+    ///   - text: A binding to the string to edit.
+    ///   - isMultiline: `true` if using like a `TextEditor`, or `false` if using like a `TextField`.
+    public init(
+        _ placeholder: String,
+        text: Binding<String>,
+        isMultiline: Bool = false
+    ) {
+        self.placeholder = placeholder
+        self._text = text
+        self.isMultiline = isMultiline
+        self.onSpecialKey = nil
+        self.onReturn = nil
+    }
+    
+    /// A drop-in replacement for a `TextField` or `TextEditor` with handlers for special keys and return.
+    /// - Parameters:
+    ///   - placeholder: The prompt text displayed when the field is empty.
+    ///   - text: A binding to the string to edit.
+    ///   - isMultiline: `true` if using like a `TextEditor`, or `false` if using like a `TextField`.
+    ///   - onSpecialKey: Closure triggered when a special or modifier key is pressed.
+    ///   - onReturn: Closure triggered when the return key is pressed.
     public init(
         _ placeholder: String,
         text: Binding<String>,
@@ -458,4 +503,3 @@ private struct InternalTheKeyboardPad: View {
     }
 }
 #endif
-
